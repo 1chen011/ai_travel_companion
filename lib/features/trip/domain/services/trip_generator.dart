@@ -1,5 +1,6 @@
 import '../entities/trip.dart';
 import '../entities/trip_input.dart';
+import '../entities/visit_style.dart';
 
 class TripGenerator {
   static Trip generate(TripInput input) {
@@ -23,63 +24,39 @@ class TripGenerator {
   static List<Activity> _generateActivities(TripInput input, int day) {
     final style = input.intent.visitStyle;
 
+    final baseTimeSlots = [
+      ("09:00", "Morning Activity"),
+      ("13:00", "Afternoon Activity"),
+      ("17:00", "Evening Activity"),
+    ];
+
     switch (style) {
       case VisitStyle.landmarksOnly:
-        return [
-          Activity(
-            time: "09:00",
+        return baseTimeSlots.map((t) {
+          return Activity(
+            time: t.$1,
             title: "Iconic Landmark Visit",
-            description: "${input.destination} landmark experience",
-          ),
-          Activity(
-            time: "13:00",
-            title: "Museum / Culture",
-            description: "Learn local history",
-          ),
-          Activity(
-            time: "17:00",
-            title: "Sunset View",
-            description: "Relax and enjoy scenery",
-          ),
-        ];
+            description: "${input.destination} famous spot experience",
+          );
+        }).toList();
 
       case VisitStyle.localShops:
-        return [
-          Activity(
-            time: "10:00",
-            title: "Local Market",
-            description: "Explore hidden local shops",
-          ),
-          Activity(
-            time: "14:00",
-            title: "Cafe Hopping",
-            description: "Try local coffee culture",
-          ),
-          Activity(
-            time: "18:00",
-            title: "Street Exploration",
-            description: "Walk around local streets",
-          ),
-        ];
+        return baseTimeSlots.map((t) {
+          return Activity(
+            time: t.$1,
+            title: "Local Exploration",
+            description: "Discover hidden gems in ${input.destination}",
+          );
+        }).toList();
 
       case VisitStyle.mixed:
-        return [
-          Activity(
-            time: "09:00",
-            title: "Top Attraction",
-            description: "Must-see place in ${input.destination}",
-          ),
-          Activity(
-            time: "13:00",
-            title: "Food Experience",
-            description: "Local cuisine exploration",
-          ),
-          Activity(
-            time: "17:00",
-            title: "Free Exploration",
-            description: "Flexible discovery time",
-          ),
-        ];
+        return baseTimeSlots.map((t) {
+          return Activity(
+            time: t.$1,
+            title: t.$2,
+            description: "Experience ${input.destination} lifestyle",
+          );
+        }).toList();
     }
   }
 }

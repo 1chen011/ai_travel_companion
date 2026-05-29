@@ -1,5 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/entities/trip_input.dart';
+import '../../domain/entities/trip.dart';
+import '../../domain/entities/visit_style.dart';
+import 'trip_result_page.dart';
+import '../../data/services/ai_trip_service.dart';
+import '../../domain/entities/travel_intent.dart';
+
 class TripFormPage extends StatefulWidget {
   const TripFormPage({super.key});
 
@@ -11,11 +18,33 @@ class _TripFormPageState extends State<TripFormPage> {
   final destinationController = TextEditingController();
   final daysController = TextEditingController();
 
-  void generateTrip() {
-    final destination = destinationController.text;
-    final days = int.tryParse(daysController.text) ?? 1;
+  VisitStyle selectedStyle = VisitStyle.mixed;
 
-    print("Generate trip: $destination, $days days");
+  bool isLoading = false;
+
+  void generateTrip() async {
+    setState(() {
+      isLoading = true;
+    });
+
+    final input = TripInput(
+      destination: destinationController.text,
+      days: int.tryParse(daysController.text) ?? 1,
+      intent: TripIntent(visitStyle: selectedStyle),
+    );
+
+    final Trip trip = await AiTripService.generateTrip(input);
+
+    setState(() {
+      isLoading = false;
+    });
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TripResultPage(trip: trip),
+      ),
+    );
   }
 
   @override
@@ -30,20 +59,60 @@ class _TripFormPageState extends State<TripFormPage> {
               controller: destinationController,
               decoration: const InputDecoration(
                 labelText: "Destination",
+                border: OutlineInputBorder(),
               ),
             ),
+
             const SizedBox(height: 12),
+
             TextField(
               controller: daysController,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
                 labelText: "Days",
+                border: OutlineInputBorder(),
               ),
             ),
+
+            const SizedBox(height: 16),
+
+            DropdownButtonFormField<VisitStyle>(
+              value: selectedStyle,
+              decoration: const InputDecoration(
+                labelText: "Travel Style",
+                border: OutlineInputBorder(),
+              ),
+              items: const [
+                DropdownMenuItem(
+                  value: VisitStyle.landmarksOnly,
+                  child: Text("Landmarks"),
+                ),
+                DropdownMenuItem(
+                  value: VisitStyle.localShops,
+                  child: Text("Local Shops"),
+                ),
+                DropdownMenuItem(
+                  value: VisitStyle.mixed,
+                  child: Text("Mixed"),
+                ),
+              ],
+              onChanged: (value) {
+                setState(() {
+                  selectedStyle = value!;
+                });
+              },
+            ),
+
             const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: generateTrip,
-              child: const Text("Generate Trip"),
+
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: isLoading ? null : generateTrip,
+                child: isLoading
+                    ? const CircularProgressIndicator()
+                    : const Text("Generate Trip"),
+              ),
             ),
           ],
         ),

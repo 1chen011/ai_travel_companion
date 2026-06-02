@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../../domain/entities/trip_input.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/visit_style.dart';
-import 'trip_result_page.dart';
-import '../../data/services/ai_trip_service.dart';
 import '../../domain/entities/travel_intent.dart';
+import '../../domain/entities/trip_preferences.dart';
+
+import '../../data/services/ai_trip_service.dart';
+import 'trip_result_page.dart';
 
 class TripFormPage extends StatefulWidget {
   const TripFormPage({super.key});
@@ -23,21 +25,26 @@ class _TripFormPageState extends State<TripFormPage> {
   bool isLoading = false;
 
   void generateTrip() async {
-    setState(() {
-      isLoading = true;
-    });
+    setState(() => isLoading = true);
 
     final input = TripInput(
       destination: destinationController.text,
       days: int.tryParse(daysController.text) ?? 1,
       intent: TripIntent(visitStyle: selectedStyle),
+
+      preferences: TripPreferences(
+        firstTime: true,
+        interests: [],
+        transport: "walk",
+        intensity: "balanced",
+      ),
     );
 
     final Trip trip = await AiTripService.generateTrip(input);
 
-    setState(() {
-      isLoading = false;
-    });
+    if (!mounted) return;
+
+    setState(() => isLoading = false);
 
     Navigator.push(
       context,
@@ -45,6 +52,13 @@ class _TripFormPageState extends State<TripFormPage> {
         builder: (_) => TripResultPage(trip: trip),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    destinationController.dispose();
+    daysController.dispose();
+    super.dispose();
   }
 
   @override
@@ -62,7 +76,6 @@ class _TripFormPageState extends State<TripFormPage> {
                 border: OutlineInputBorder(),
               ),
             ),
-
             const SizedBox(height: 12),
 
             TextField(
@@ -110,7 +123,11 @@ class _TripFormPageState extends State<TripFormPage> {
               child: ElevatedButton(
                 onPressed: isLoading ? null : generateTrip,
                 child: isLoading
-                    ? const CircularProgressIndicator()
+                    ? const SizedBox(
+                        height: 18,
+                        width: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
                     : const Text("Generate Trip"),
               ),
             ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'features/trip/presentation/pages/trip_form_page.dart';
+import 'features/trip/presentation/pages/trip_setup_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -17,7 +17,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: const TripFormPage(),
+      home: const TripSetupPage(),
     );
   }
 }
